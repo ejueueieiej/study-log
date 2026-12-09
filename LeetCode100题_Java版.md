@@ -2,8 +2,14 @@
 
 > **配套** 《华农 CS 两年成长路线图》M1–M2 阶段
 > **周期** 2026.10.20 – 2027.01.18（13 周）
-> **语言** Java（理由见第 1 节）
+> **语言** ~~Java~~ → **Python**（2026-11-19 切换，见下方「语言切换说明」）
 > **目标** 不是刷完 100 道，是建立**模式识别**
+
+> ⚠️ **语言切换说明（2026-11-19）**
+> 原稿主张锁死 Java，理由成立的前提是「投 Java 后端岗 + 靠刷题联动八股」。
+> 现在主线转向 AI 应用后端 / agent，且已报 2027 年蓝桥杯 **Python 组**（省赛 2027 年 4 月），
+> 故日常刷题改用 Python。**代价**：Java 集合 / 并发的 API 熟练度不再通过刷题强化 —— 靠项目里天天写 Java 补回来。
+> **第一条第 1 节「为什么用 Java」保留作历史记录，不再执行**；第 6 节的 Java 速查表保留备查，另见「十一、Python 速查」。
 
 ---
 
@@ -406,6 +412,87 @@ Integer.MAX_VALUE / 2;            // 防溢出
 | **冲刺轮** | 400 | 手速 + 手感 | 2028.02–06（M10） |
 
 **第二轮补充方向**：图论（并查集、最短路、最小生成树）、位运算、设计类题目、单调栈进阶、前缀和、差分数组。
+
+---
+
+## 十一、Python 速查（2026-11-19 起用这份）
+
+```python
+from collections import Counter, defaultdict, deque
+from heapq import heappush, heappop, heapify
+from bisect import bisect_left, bisect_right
+import sys
+
+# ---------- 输入（蓝桥杯 / 机试必背，比 input() 快一个量级） ----------
+data = sys.stdin.read().split()      # 全部按空白切分
+n = int(data[0])
+a = list(map(int, data[1:1 + n]))
+
+# ---------- 数组 ----------
+a = [3, 1, 2]
+a.sort()                              # 原地升序
+a.sort(reverse=True)                  # 原地降序
+b = sorted(a, key=lambda x: -x)       # 返回新列表
+nums = [[1, 2], [0, 3]]
+nums.sort(key=lambda x: x[0])         # 二维按第一列
+a[::-1]                               # 反转（返回新列表）
+a[1:3], a[:-1]                        # 切片，越界不报错
+
+# ---------- 字典 / 计数 ----------
+cnt = Counter('abracadabra')          # {'a': 5, ...}
+cnt['z'] += 1                         # 不存在的键默认 0
+d = defaultdict(list)
+d[k].append(v)                        # 省掉 if k not in d
+for k, v in sorted(d.items()):        # 按键排序遍历
+    pass
+
+# ---------- 栈 / 队列 ----------
+st = []
+st.append(1); st.pop(); st[-1]        # 当栈用
+q = deque([1, 2])
+q.append(3); q.popleft(); q[0]        # 当队列用（list.pop(0) 是 O(n)）
+dq = deque(); dq.appendleft(0); dq.pop()
+
+# ---------- 堆（默认小顶堆；要大顶堆就存负数） ----------
+h = [3, 1, 2]; heapify(h)
+heappush(h, 0); heappop(h); h[0]
+heapq_max = []                        # 大顶堆写法
+heappush(heapq_max, -x)
+
+# ---------- 二分 ----------
+i = bisect_left(a, x)                 # 第一个 >= x 的位置
+j = bisect_right(a, x)                # 第一个 > x 的位置
+
+# ---------- 字符串 ----------
+s = 'abc'
+s.split(','), ','.join(['a', 'b'])
+s.replace('a', '')
+ord('a'), chr(97)
+''.join(ch for ch in s if ch.isalpha())
+
+# ---------- 递归 / 记忆化 ----------
+sys.setrecursionlimit(1000000)         # 深递归必加，否则 RecursionError
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def f(n):
+    return 1 if n <= 1 else f(n - 1) + f(n - 2)
+
+# ---------- 常用技巧 ----------
+float('inf')                          # 无穷大
+x & (x - 1)                           # 去掉最低位的 1
+x & (-x)                              # 取最低位的 1
+bin(x).count('1')                     # 二进制中 1 的个数
+```
+
+**Python 写题四个坑**
+
+| 坑 | 说明 |
+|---|---|
+| `list.pop(0)` | O(n)，队列一律用 `deque` |
+| 递归超过 1000 层 | `RecursionError`，加 `sys.setrecursionlimit` |
+| 循环里字符串拼接 | `s += x` 是 O(n²)，用 `''.join` 或 list 收集 |
+| 时间限制更紧 | 蓝桥杯 Python 组部分题对常数敏感，优先用内置函数 / 列表推导 |
 
 ---
 
